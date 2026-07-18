@@ -14,7 +14,7 @@
     canvas:         document.getElementById('ambient-canvas'),
     soundToggle:    document.getElementById('sound-toggle'),
     soundIcon:      document.getElementById('sound-icon'),
-    music:          document.getElementById('bg-music'),
+    music:          document.getElementById('bg-mp3'),
     progressWrap:   document.getElementById('progress-wrap'),
     progressText:   document.getElementById('progress-text'),
     progressFill:   document.getElementById('progress-fill'),
