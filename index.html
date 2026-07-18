@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Malikam uchun 💌</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Ambient particle canvas: hearts, sparkles, petals drifting in the background -->
+  <canvas id="ambient-canvas" aria-hidden="true"></canvas>
+
+  <!-- Sound toggle -->
+  <button id="sound-toggle" class="sound-toggle" aria-label="Musiqani yoqish / o'chirish" type="button">
+    <span id="sound-icon">🔊</span>
+  </button>
+
+  <!-- Progress indicator -->
+  <div id="progress-wrap" class="progress-wrap" hidden>
+    <span id="progress-text" class="progress-text">1 / 13</span>
+    <div class="progress-track">
+      <div id="progress-fill" class="progress-fill"></div>
+    </div>
+  </div>
+
+  <!-- Opening black curtain -->
+  <div id="curtain" class="curtain"></div>
+
+  <main id="app" class="app">
+
+    <!-- ============== WELCOME SCREEN ============== -->
+    <section id="screen-welcome" class="screen screen--welcome" aria-live="polite">
+      <div class="welcome-inner">
+        <p id="welcome-line-1" class="welcome-line welcome-line--title">💖 Assalomu alaykum! 💖</p>
+        <p id="welcome-line-2" class="welcome-line welcome-line--sub">Siz uchun kichkina syurpriz tayyorladim...</p>
+        <p id="welcome-line-3" class="welcome-line welcome-line--sub">Tayyormisiz? 😊</p>
+        <button id="btn-start" class="btn btn--glow" type="button">
+          <span class="btn-label">✨ BOSHLASH</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ============== QUESTION SCREEN ============== -->
+    <section id="screen-question" class="screen screen--question" hidden>
+      <div id="question-card" class="glass-card question-card">
+        <p id="question-text" class="question-text"></p>
+        <div class="question-actions">
+          <button id="btn-yes" class="btn btn--yes" type="button">❤️ Ha</button>
+          <button id="btn-no" class="btn btn--no" type="button">💔 Yo'q</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============== MID-STORY BLACKOUT ============== -->
+    <section id="screen-blackout" class="screen screen--blackout" hidden>
+      <p class="blackout-text">✨ Hali syurpriz tugamadi... 😊</p>
+    </section>
+
+    <!-- ============== FINAL QUESTION ============== -->
+    <section id="screen-final-question" class="screen screen--question" hidden>
+      <div class="glass-card question-card">
+        <p class="question-text">🫶 Barchasi uchun Rahmat!!! 😶</p>
+        <p class="question-subtext">"Ha" javobini bossangiz so'rovnoma tugaydi. 🙂</p>
+        <div class="question-actions">
+          <button id="btn-final-yes" class="btn btn--yes" type="button">❤️ Ha</button>
+          <button id="btn-final-no" class="btn btn--no" type="button">💔 Yo'q</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============== BIRTHDAY PAGE ============== -->
+    <section id="screen-birthday" class="screen screen--birthday" hidden>
+      <div class="birthday-inner">
+        <h1 class="birthday-title">🎉 Malikam, tug'ilgan kuning bilan! 🎂</h1>
+
+        <p id="typewriter-text" class="typewriter-text" aria-live="polite"></p>
+
+        <!-- Envelope, appears after typewriter finishes -->
+        <div id="envelope-wrap" class="envelope-wrap" hidden>
+          <button id="envelope" class="envelope" type="button" aria-label="Xatni ochish">
+            <span class="envelope-emoji">💌</span>
+          </button>
+        </div>
+
+        <!-- Letter, revealed when envelope is opened -->
+        <div id="letter-wrap" class="letter-wrap" hidden>
+          <div class="glass-card letter-card">
+            <p class="letter-line">❤️</p>
+            <p class="letter-line">Assalomu alaykum, Malika.</p>
+            <p class="letter-line">Bugun siz uchun juda quvonchli kun.</p>
+            <p class="letter-line">Shu sababli sizga kichkina syurpriz tayyorlashni xohladim.</p>
+            <p class="letter-line">Umid qilamanki sizga yoqqan bo'ladi.</p>
+            <p class="letter-line">Bugungi kuningiz baxtga, quvonchga va unutilmas xotiralarga boy bo'lsin.</p>
+            <p class="letter-line">Doimo kulib yuring.</p>
+            <p class="letter-line">Yuzingizdan tabassum hech qachon arimasin.</p>
+            <p class="letter-line">Barcha ezgu niyatlaringiz amalga oshsin.</p>
+            <p class="letter-line">Yana bir bor...</p>
+            <p class="letter-line letter-line--strong">🎂 Tug'ilgan kuningiz muborak! ❤️</p>
+            <p class="letter-line">Eng ezgu tilaklar bilan...</p>
+            <p class="letter-line">🤍</p>
+          </div>
+        </div>
+
+        <!-- Ending message -->
+        <p id="ending-message" class="ending-message" hidden>🤍 "Bu syurpriz sizga yoqqan bo'lishiga umid qilaman..."</p>
+
+        <button id="btn-restart" class="btn btn--restart" hidden type="button">✨ Qaytadan boshlash</button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Layer for burst effects: heart explosions, confetti, balloons -->
+  <div id="fx-layer" class="fx-layer" aria-hidden="true"></div>
+
+  <!-- Background music -->
+  <audio id="bg-music" src="music.mp3" loop preload="auto"></audio>
+
+  <script src="script.js"></script>
+</body>
+</html>

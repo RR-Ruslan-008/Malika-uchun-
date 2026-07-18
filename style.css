@@ -1,0 +1,549 @@
+/* ==========================================================================
+   MALIKAM — Premium Birthday Experience
+   Palette: white / soft pink / rose pink / pastel pink / lavender / peach
+   Style: soft glassmorphism, calm ambient motion, warm romantic typography
+   ========================================================================== */
+
+:root {
+  /* ---- Color tokens (from brief) ---- */
+  --c-white: #ffffff;
+  --c-soft-pink: #ffd6e8;
+  --c-rose-pink: #ffb6c1;
+  --c-pastel-pink: #f8c8dc;
+  --c-lavender: #e9d5ff;
+  --c-peach: #ffe5d4;
+  --c-gold: #f3d9a4;
+  --c-warm-glow: rgba(255, 246, 235, 0.85);
+
+  --c-ink: #5b4a55;          /* soft plum-brown for text, never pure black */
+  --c-ink-soft: #8a7482;
+
+  --c-yes: #b9e8c9;          /* soft green gradient base */
+  --c-yes-deep: #8fd4a8;
+  --c-no: #ffc2d9;           /* soft pink gradient base */
+  --c-no-deep: #ff9dbd;
+
+  /* ---- Gradients ---- */
+  --grad-bg: linear-gradient(135deg, var(--c-peach) 0%, var(--c-soft-pink) 35%, var(--c-lavender) 70%, var(--c-pastel-pink) 100%);
+  --grad-card-border: linear-gradient(135deg, rgba(255,255,255,0.9), var(--c-rose-pink), var(--c-lavender));
+  --grad-gold: linear-gradient(135deg, #fff6e5, var(--c-gold));
+
+  /* ---- Typography ---- */
+  --font-display: Georgia, 'Iowan Old Style', 'Palatino Linotype', 'Book Antiqua', serif;
+  --font-body: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+
+  /* ---- Motion ---- */
+  --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 220ms;
+  --dur-med: 550ms;
+  --dur-slow: 900ms;
+}
+
+/* ---------------------------------- Reset --------------------------------- */
+* { box-sizing: border-box; }
+
+html, body {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden; /* single-screen experience, no scrolling */
+  overscroll-behavior: none;
+}
+
+body {
+  font-family: var(--font-body);
+  color: var(--c-ink);
+  background: var(--grad-bg);
+  background-size: 220% 220%;
+  animation: bgDrift 22s ease-in-out infinite;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+@keyframes bgDrift {
+  0%   { background-position: 0% 50%; }
+  50%  { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+button {
+  font-family: inherit;
+  border: none;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+button:focus-visible {
+  outline: 2px solid rgba(255,255,255,0.9);
+  outline-offset: 3px;
+}
+
+h1, p { margin: 0; }
+
+/* ---------------------------- Layout containers --------------------------- */
+#ambient-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.app {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  min-height: 100dvh;
+}
+
+.screen {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  opacity: 0;
+  transform: scale(0.96);
+  filter: blur(8px);
+  pointer-events: none;
+  transition: opacity var(--dur-med) var(--ease-soft),
+              transform var(--dur-med) var(--ease-soft),
+              filter var(--dur-med) var(--ease-soft);
+}
+
+.screen.is-active {
+  opacity: 1;
+  transform: scale(1);
+  filter: blur(0);
+  pointer-events: auto;
+}
+
+.screen.is-leaving {
+  opacity: 0;
+  transform: scale(1.03) translateY(-12px);
+  filter: blur(10px);
+}
+
+/* Opening curtain */
+.curtain {
+  position: fixed;
+  inset: 0;
+  background: #0b0710;
+  z-index: 50;
+  opacity: 1;
+  transition: opacity 1.1s var(--ease-soft);
+}
+.curtain.is-hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* ------------------------------ Welcome screen ---------------------------- */
+.welcome-inner {
+  max-width: 560px;
+  width: 100%;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+}
+
+.welcome-line {
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity var(--dur-slow) var(--ease-soft), transform var(--dur-slow) var(--ease-soft);
+}
+.welcome-line.is-shown { opacity: 1; transform: translateY(0); }
+
+.welcome-line--title {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: clamp(28px, 6vw, 44px);
+  font-weight: 700;
+  color: var(--c-ink);
+  text-shadow: 0 2px 24px rgba(255,255,255,0.6);
+}
+
+.welcome-line--sub {
+  font-size: clamp(16px, 3.6vw, 20px);
+  color: var(--c-ink-soft);
+  font-weight: 500;
+  letter-spacing: 0.01em;
+}
+
+/* -------------------------------- Buttons --------------------------------- */
+.btn {
+  position: relative;
+  padding: 16px 38px;
+  border-radius: 999px;
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--c-ink);
+  transition: transform var(--dur-fast) var(--ease-soft), box-shadow var(--dur-fast) var(--ease-soft);
+  will-change: transform;
+  overflow: hidden;
+}
+
+.btn:active { transform: scale(0.94); }
+
+.btn--glow {
+  margin-top: 14px;
+  background: var(--grad-gold);
+  box-shadow: 0 8px 30px rgba(243, 217, 164, 0.55), 0 0 0 1px rgba(255,255,255,0.4) inset;
+  animation: floatBtn 3.4s ease-in-out infinite, fadeIn var(--dur-slow) var(--ease-soft) forwards;
+  opacity: 0;
+  animation-delay: 0s, 3.2s;
+}
+.btn--glow:hover {
+  transform: translateY(-3px) scale(1.03);
+  box-shadow: 0 12px 38px rgba(243, 217, 164, 0.7), 0 0 0 1px rgba(255,255,255,0.5) inset;
+}
+
+@keyframes floatBtn {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+@keyframes fadeIn {
+  to { opacity: 1; }
+}
+
+.btn--yes {
+  background: linear-gradient(135deg, #d7f5e1, var(--c-yes-deep));
+  box-shadow: 0 8px 26px rgba(143, 212, 168, 0.45), 0 0 0 1px rgba(255,255,255,0.5) inset;
+}
+.btn--yes:hover { box-shadow: 0 12px 34px rgba(143, 212, 168, 0.6), 0 0 0 1px rgba(255,255,255,0.6) inset; transform: translateY(-2px); }
+.btn--yes.is-pressed { animation: bounceYes 420ms var(--ease-soft); }
+@keyframes bounceYes {
+  0% { transform: scale(1); }
+  35% { transform: scale(0.9); }
+  65% { transform: scale(1.08); }
+  100% { transform: scale(1); }
+}
+
+.btn--no {
+  background: linear-gradient(135deg, #ffe1ec, var(--c-no-deep));
+  box-shadow: 0 8px 26px rgba(255, 157, 189, 0.4), 0 0 0 1px rgba(255,255,255,0.5) inset;
+  position: fixed; /* escapes freely within viewport once activated */
+}
+.btn--no.is-faded { opacity: 0.4; }
+
+.btn--restart {
+  margin-top: 22px;
+  background: var(--grad-gold);
+  box-shadow: 0 8px 26px rgba(243, 217, 164, 0.5), 0 0 0 1px rgba(255,255,255,0.4) inset;
+}
+.btn--restart:hover { transform: translateY(-2px); }
+
+/* Ripple */
+.ripple {
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.65);
+  transform: scale(0);
+  animation: rippleAnim 620ms ease-out forwards;
+  pointer-events: none;
+}
+@keyframes rippleAnim {
+  to { transform: scale(3.2); opacity: 0; }
+}
+
+/* ------------------------------ Glass card -------------------------------- */
+.glass-card {
+  background: rgba(255, 255, 255, 0.38);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  border-radius: 28px;
+  padding: 38px 32px;
+  box-shadow: 0 14px 45px rgba(180, 140, 170, 0.25), 0 0 0 1px rgba(255,255,255,0.5) inset;
+  border: 1px solid transparent;
+  background-clip: padding-box;
+  position: relative;
+  animation: floatCard 5.5s ease-in-out infinite;
+}
+.glass-card::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1px;
+  background: var(--grad-card-border);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0.7;
+  pointer-events: none;
+}
+@keyframes floatCard {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+
+.question-card {
+  max-width: 520px;
+  width: 100%;
+  text-align: center;
+}
+
+.question-text {
+  font-family: var(--font-display);
+  font-size: clamp(19px, 4.4vw, 25px);
+  line-height: 1.5;
+  color: var(--c-ink);
+  white-space: pre-line;
+}
+
+.question-subtext {
+  margin-top: 12px;
+  font-size: 14px;
+  color: var(--c-ink-soft);
+}
+
+.question-actions {
+  margin-top: 30px;
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+  position: relative;
+  min-height: 56px;
+}
+
+/* -------------------------------- Progress -------------------------------- */
+.progress-wrap {
+  position: fixed;
+  top: 22px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: min(220px, 60vw);
+}
+.progress-text {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--c-ink);
+  background: rgba(255,255,255,0.55);
+  padding: 3px 12px;
+  border-radius: 999px;
+  backdrop-filter: blur(6px);
+}
+.progress-track {
+  width: 100%;
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(255,255,255,0.45);
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, var(--c-rose-pink), var(--c-gold));
+  border-radius: 999px;
+  transition: width var(--dur-slow) var(--ease-soft);
+}
+
+/* ------------------------------ Sound toggle ------------------------------ */
+.sound-toggle {
+  position: fixed;
+  top: 18px;
+  right: 18px;
+  z-index: 30;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.5);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 6px 18px rgba(180,140,170,0.25);
+  font-size: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform var(--dur-fast) var(--ease-soft);
+}
+.sound-toggle:active { transform: scale(0.88); }
+
+/* -------------------------------- Blackout -------------------------------- */
+.screen--blackout {
+  background: #0b0710;
+}
+.blackout-text {
+  color: var(--c-white);
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: clamp(18px, 4.4vw, 26px);
+  text-align: center;
+  opacity: 0;
+  animation: fadeInSlow 900ms var(--ease-soft) forwards;
+}
+@keyframes fadeInSlow { to { opacity: 1; } }
+
+/* ------------------------------ Birthday page ------------------------------ */
+.birthday-inner {
+  max-width: 600px;
+  width: 100%;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  max-height: 92dvh;
+  overflow-y: auto;
+  padding: 8px;
+  scrollbar-width: none;
+}
+.birthday-inner::-webkit-scrollbar { display: none; }
+
+.birthday-title {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 700;
+  font-size: clamp(24px, 5.6vw, 36px);
+  color: var(--c-ink);
+  text-shadow: 0 2px 20px rgba(255,255,255,0.6);
+}
+
+.typewriter-text {
+  font-size: clamp(15px, 3.6vw, 18px);
+  line-height: 1.9;
+  color: var(--c-ink);
+  white-space: pre-line;
+  min-height: 40px;
+}
+.typewriter-text .cursor {
+  display: inline-block;
+  width: 2px;
+  background: var(--c-ink);
+  margin-left: 2px;
+  animation: blinkCursor 900ms steps(1) infinite;
+}
+@keyframes blinkCursor { 50% { opacity: 0; } }
+
+.envelope-wrap { margin-top: 6px; }
+.envelope {
+  font-size: 52px;
+  animation: floatEnvelope 2.6s ease-in-out infinite;
+  filter: drop-shadow(0 10px 18px rgba(180,140,170,0.4));
+  transition: transform var(--dur-fast) var(--ease-soft);
+}
+.envelope:hover { transform: scale(1.08); }
+.envelope:active { transform: scale(0.92); }
+@keyframes floatEnvelope {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-10px) rotate(-2deg); }
+}
+.envelope.is-opening {
+  animation: none;
+  transform: scale(1.2) rotate(0deg);
+  opacity: 0;
+  transition: transform 650ms var(--ease-soft), opacity 650ms var(--ease-soft);
+}
+
+.letter-wrap {
+  width: 100%;
+  animation: slideUpFade var(--dur-slow) var(--ease-soft);
+}
+@keyframes slideUpFade {
+  from { opacity: 0; transform: translateY(28px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.letter-card {
+  text-align: left;
+  animation: none;
+}
+.letter-line {
+  font-size: 15px;
+  line-height: 1.85;
+  margin-bottom: 6px;
+  color: var(--c-ink);
+}
+.letter-line--strong {
+  font-weight: 700;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 18px;
+}
+
+.ending-message {
+  margin-top: 8px;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: clamp(15px, 3.4vw, 18px);
+  color: var(--c-ink-soft);
+  opacity: 0;
+  animation: fadeInSlow 1.1s var(--ease-soft) forwards;
+  text-shadow: 0 0 20px rgba(255,255,255,0.8);
+}
+
+/* -------------------------------- FX layer --------------------------------- */
+.fx-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.fx-particle {
+  position: absolute;
+  will-change: transform, opacity;
+  animation-fill-mode: forwards;
+  animation-timing-function: var(--ease-soft);
+}
+
+@keyframes fxBurst {
+  0% {
+    transform: translate(0, 0) scale(0.4) rotate(0deg);
+    opacity: 1;
+  }
+  100% {
+    transform: var(--fx-end-transform);
+    opacity: 0;
+  }
+}
+
+@keyframes fxFallConfetti {
+  0% { transform: translateY(-10px) rotate(0deg); opacity: 1; }
+  100% { transform: translateY(var(--fx-fall-distance, 600px)) rotate(var(--fx-rotate, 360deg)); opacity: 0; }
+}
+
+@keyframes fxRiseBalloon {
+  0% { transform: translateY(0) translateX(0); opacity: 0; }
+  10% { opacity: 1; }
+  100% { transform: translateY(var(--fx-rise-distance, -700px)) translateX(var(--fx-drift, 20px)); opacity: 0; }
+}
+
+/* -------------------------------- Utility ---------------------------------- */
+[hidden] { display: none !important; }
+
+/* ------------------------------ Responsiveness ------------------------------ */
+@media (max-width: 420px) {
+  .glass-card { padding: 28px 20px; border-radius: 22px; }
+  .question-actions { gap: 14px; }
+  .btn { padding: 14px 28px; font-size: 15px; }
+  .progress-wrap { width: 70vw; }
+}
+
+@media (max-height: 560px) {
+  .birthday-title { font-size: 20px; }
+  .typewriter-text { font-size: 14px; line-height: 1.6; }
+  .glass-card { padding: 22px 18px; }
+}
+
+/* Respect reduced motion preference */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
